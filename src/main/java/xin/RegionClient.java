@@ -228,7 +228,7 @@ public final class RegionClient implements ClientModInitializer {
         client.gui.chatListener().handleSystemMessage(message(text), false);
     }
 
-    private static Component message(String text) {
+    private static net.minecraft.network.chat.MutableComponent message(String text) {
         return Component.literal("[GetRegion] ").withStyle(ChatFormatting.DARK_AQUA)
                 .append(Component.literal(text).withStyle(ChatFormatting.AQUA));
     }

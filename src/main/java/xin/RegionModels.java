@@ -3,7 +3,6 @@ package xin;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.image.BufferedImage;
-import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderingRegistry;
@@ -43,7 +42,6 @@ final class RegionModels {
     private final SpriteFinder sprites;
     private final QuadEmitter emitter;
     private final Map<SpriteContents, RegionMesh.Texture> textures = new IdentityHashMap<>();
-    private final Map<ChunkSectionLayer, QuadStream> fluidVertices = new EnumMap<>(ChunkSectionLayer.class);
     private final float[] pos = new float[12];
     private final float[] uv = new float[8];
     private final int[] colors = new int[4];
@@ -57,45 +55,46 @@ final class RegionModels {
         emitter = renderer.quadEmitter(this::blockQuad);
         fluids = new FluidRenderer(models.getFluidStateModelSet());
         sprites = client.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).spriteFinder();
-        for (ChunkSectionLayer layer : ChunkSectionLayer.values()) {
-            fluidVertices.put(layer, new QuadStream((positions, uv, tint) -> {
-                float u = (uv[0] + uv[2] + uv[4] + uv[6]) / 4;
-                float v = (uv[1] + uv[3] + uv[5] + uv[7]) / 4;
-                TextureAtlasSprite sprite = sprites.find(u, v);
-                mesh.quad(material(sprite, layer, false), positions, localUv(sprite, uv), tint);
-            }));
-        }
     }
 
-    boolean render(RegionMesh mesh, BlockAndTintGetter world, BlockPos pos, BlockState state, RegionBounds bounds) {
+    boolean render(RegionMesh mesh, BlockAndTintGetter world, BlockPos posBlock, BlockState state, RegionBounds bounds) {
         this.mesh = mesh;
-        float x = (float) (pos.getX() - bounds.x());
-        float y = (float) (pos.getY() - bounds.y());
-        float z = (float) (pos.getZ() - bounds.z());
+        float x = (float) (posBlock.getX() - bounds.x());
+        float y = (float) (posBlock.getY() - bounds.y());
+        float z = (float) (posBlock.getZ() - bounds.z());
         boolean baked = state.getRenderShape() == RenderShape.MODEL;
         if (baked) {
             BlockStateModel model = models.getBlockStateModelSet().get(state);
-            blocks.tesselateBlock(emitter, x, y, z, world, pos, state, model, state.getSeed(pos));
+            blocks.tesselateBlock(emitter, x, y, z, world, posBlock, state, model, state.getSeed(posBlock));
         }
         FluidState fluid = state.getFluidState();
         if (!fluid.isEmpty()) {
-            for (QuadStream builder : fluidVertices.values()) {
-                builder.begin(x - (pos.getX() & 15), y - (pos.getY() & 15), z - (pos.getZ() & 15));
-            }
+            FluidRenderer.Output output = (layer, fx, fy, fz, quad, tint, brightness, light) -> {
+                for (int i = 0; i < 4; i++) {
+                    var vertex = quad.position(i);
+                    pos[i * 3] = x - (posBlock.getX() & 15) + fx + vertex.x();
+                    pos[i * 3 + 1] = y - (posBlock.getY() & 15) + fy + vertex.y();
+                    pos[i * 3 + 2] = z - (posBlock.getZ() & 15) + fz + vertex.z();
+                    uv[i * 2] = net.minecraft.client.model.geom.builders.UVPair.unpackU(quad.packedUV(i));
+                    uv[i * 2 + 1] = net.minecraft.client.model.geom.builders.UVPair.unpackV(quad.packedUV(i));
+                    colors[i] = tint;
+                }
+                float u = (uv[0] + uv[2] + uv[4] + uv[6]) / 4;
+                float v = (uv[1] + uv[3] + uv[5] + uv[7]) / 4;
+                TextureAtlasSprite sprite = sprites.find(u, v);
+                mesh.quad(material(sprite, layer, false), pos, localUv(sprite, uv), colors);
+            };
             var handler = FluidRenderingRegistry.get(fluid.getType());
             if (handler == null) {
-                fluids.tesselate(world, pos, fluidVertices::get, state, fluid);
+                fluids.tesselate(world, posBlock, output, state, fluid);
             } else {
-                handler.renderFluid(fluids, pos, world, fluidVertices::get, state, fluid);
-            }
-            for (QuadStream builder : fluidVertices.values()) {
-                builder.endVertex();
+                handler.renderFluid(fluids, posBlock, world, output, state, fluid);
             }
         }
         if (!state.hasBlockEntity()) {
             return true;
         }
-        BlockEntity entity = world.getBlockEntity(pos);
+        BlockEntity entity = world.getBlockEntity(posBlock);
         if (entity == null) {
             return baked;
         }

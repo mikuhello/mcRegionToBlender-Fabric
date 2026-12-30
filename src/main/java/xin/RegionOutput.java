@@ -32,7 +32,7 @@ final class RegionOutput implements AutoCloseable {
         states = new BufferedWriter(new OutputStreamWriter(
                 new GZIPOutputStream(Files.newOutputStream(pendingStates), 32768), StandardCharsets.UTF_8));
         try {
-            line(Map.of("format", 1, "minecraft", "26.3", "dimension", dimension,
+            line(Map.of("format", 1, "minecraft", "26.4.1", "dimension", dimension,
                     "center", List.of(bounds.x(), bounds.y(), bounds.z()), "radiusChunks", bounds.chunks().toString(),
                     "defaultBlock", "minecraft:air"));
             glb = new GlbWriter(directory);

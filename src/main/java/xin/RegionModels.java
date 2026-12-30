@@ -118,8 +118,8 @@ final class RegionModels {
         int[] captured = {0};
         boolean[] omitted = {false};
         submits.drainPhases(phase -> phase.sortInto((submit, ordered) -> {
-            if (submit instanceof ModelFeatureRenderer.Submit<?> model && model.uvMapping() instanceof TextureAtlasSprite sprite) {
-                captureModel(model, sprite);
+            if (submit instanceof ModelFeatureRenderer.Submit<?> model && model.sprite() != null) {
+                captureModel(model, model.sprite());
                 captured[0]++;
             } else {
                 omitted[0] = true;

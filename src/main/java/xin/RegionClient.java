@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
@@ -147,7 +148,12 @@ public final class RegionClient implements ClientModInitializer {
                 writing.join();
                 writing = null;
                 if (finishing) {
-                    post(client, "导出完成，已保存 " + capture.blocks + " 个方块" + warning() + "。文件夹 " + destination);
+                    client.gui.chatListener().handleSystemMessage(
+                            message("导出完成，已保存 " + capture.blocks + " 个方块" + warning() + "。")
+                                    .append(Component.literal("[打开导出文件夹]")
+                                            .withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE)
+                                            .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(destination.toAbsolutePath().toFile())))),
+                            false);
                     reset();
                     return;
                 }

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "mcregiontoblender",
+  "version": "${version}",
+  "name": "MC Region to Blender",
+  "description": "Export a spherical region of the client world to a textured Blender-ready GLB.",
+  "authors": ["ra1nyxin"],
+  "environment": "client",
+  "entrypoints": { "client": ["xin.RegionClient"] },
+  "mixins": ["mcregiontoblender.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "=26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.170.0"
+  }
+}

@@ -1,5 +1,7 @@
 # MC Region to Blender
 
+<img width="100%" height="100%" alt="awa" src="https://github.com/user-attachments/assets/91f1c842-d35a-4067-8e68-194dbc7a2650" />
+
 Minecraft Java 26.2 的 Fabric 客户端模组，作者 **ra1nyxin**。
 
 ## 安装与使用

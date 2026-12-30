@@ -18,3 +18,7 @@ GLB 内嵌贴图，场景原点为球心。坐标经 Blender 自动转换后，�
 ## 构建
 
 使用 JDK 25。Windows 下执行 `./gradlew.bat build`，或者在 Linux 上执行 `./gradlew build`。可安装 JAR 位于 `build/libs`。集成测试入口为 `runClientGameTest`。
+
+## GitHub 预发布
+
+推送后，GitHub Actions 会编译所有数字命名的版本分支（例如 262 和 263）。全部 JAR 构建成功后，工作流创建一个带随机标签的预发布，然后清理上一版 Release 和它的自动标签。安装时在 [Releases](https://github.com/mikuhello/mcRegionToBlender-Fabric/releases) 中选择与 Minecraft 版本对应的 JAR。
